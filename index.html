@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>은빛</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>은빛</h1>
+    <p class="subtitle">익명으로 고민을 나누는 공간</p>
+
+    <form action="/submit" method="post">
+        <input type="text" name="nickname" placeholder="닉네임" required>
+        <textarea name="content" placeholder="고민을 적어주세요" required></textarea>
+        <button type="submit">올리기</button>
+    </form>
+
+    <div class="posts">
+    {% for post in posts %}
+        <div class="post">
+            <b>{{ post.nickname }}</b>: {{ post.content }}
+            <form action="/request-delete/{{ post.id }}" method="post" style="display:inline;">
+                <input type="text" name="nickname" placeholder="닉네임" required>
+                <input type="text" name="reason" placeholder="삭제 사유" required>
+                <button type="submit">삭제 요청</button>
+            </form>
+            <form action="/report/post/{{ post.id }}" method="post" style="display:inline;">
+                <input type="text" name="reason" placeholder="신고 사유" required>
+                <button type="submit">신고</button>
+            </form>
+
+            <div class="comments">
+            {% for c in post.comments %}
+                <div class="comment">
+                    <b>{{ c.nickname }}</b>: {{ c.content }}
+                    <form action="/request-comment-delete/{{ post.id }}/{{ c.id }}" method="post" style="display:inline;">
+                        <input type="text" name="nickname" placeholder="닉네임" required>
+                        <input type="text" name="reason" placeholder="삭제 사유" required>
+                        <button type="submit">댓글 삭제 요청</button>
+                    </form>
+                    <form action="/report/comment/{{ post.id }}/{{ c.id }}" method="post" style="display:inline;">
+                        <input type="text" name="reason" placeholder="신고 사유" required>
+                        <button type="submit">신고</button>
+                    </form>
+                </div>
+            {% endfor %}
+            </div>
+
+            <form action="/comment/{{ post.id }}" method="post">
+                <input type="text" name="nickname" placeholder="댓글 닉네임" required>
+                <input type="text" name="content" placeholder="댓글을 남겨주세요" required>
+                <button type="submit">댓글 작성</button>
+            </form>
+        </div>
+    {% endfor %}
+    </div>
+</div>
+</body>
+</html>

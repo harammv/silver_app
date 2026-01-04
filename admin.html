@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>은빛 관리자</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>관리자 페이지</h1>
+    <a href="{{ url_for('admin_logout') }}">로그아웃</a>
+
+    <h2>삭제 요청</h2>
+    {% for req in delete_requests %}
+        <div>
+            <b>{{ req.nickname }}</b> 요청: "{{ req.reason }}" 
+            {% if req.post_id %}
+                (Post ID: {{ req.post_id }})
+                <form action="/admin/delete/post/{{ req.post_id }}" method="post" style="display:inline;">
+                    <button type="submit">삭제</button>
+                </form>
+            {% elif req.comment_id %}
+                (Comment ID: {{ req.comment_id }})
+                <form action="/admin/delete/comment/{{ req.post_id }}/{{ req.comment_id }}" method="post" style="display:inline;">
+                    <button type="submit">삭제</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <h2>신고 내역</h2>
+    {% for r in reports %}
+        <div>
+            {{ r.type }} | Post ID: {{ r.post_id }} {% if r.comment_id %} | Comment ID: {{ r.comment_id }}{% endif %} | 사유: {{ r.reason }}
+            {% if r.type == "post" %}
+                <form action="/admin/delete/post/{{ r.post_id }}" method="post" style="display:inline;">
+                    <button type="submit">삭제</button>
+                </form>
+            {% else %}
+                <form action="/admin/delete/comment/{{ r.post_id }}/{{ r.comment_id }}" method="post" style="display:inline;">
+                    <button type="submit">삭제</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <h2>전체 게시글</h2>
+    {% for post in posts %}
+        <div>
+            <b>{{ post.nickname }}</b>: {{ post.content }}
+            <form action="/admin/delete/post/{{ post.id }}" method="post" style="display:inline;">
+                <button type="submit">삭제</button>
+            </form>
+
+            <ul>
+            {% for c in post.comments %}
+                <li>
+                    <b>{{ c.nickname }}</b>: {{ c.content }}
+                    <form action="/admin/delete/comment/{{ post.id }}/{{ c.id }}" method="post" style="display:inline;">
+                        <button type="submit">삭제</button>
+                    </form>
+                </li>
+            {% endfor %}
+            </ul>
+        </div>
+    {% endfor %}
+</div>
+</body>
+</html>
